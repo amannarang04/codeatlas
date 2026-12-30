@@ -1,72 +1,66 @@
 <div align="center">
 
-# CodeAtlas
+```text
+   ______          __     ___   __  __           
+  / ____/___  ____/ /__  /   | / /_/ /___ ______ 
+ / /   / __ \/ __  / _ \/ /| |/ __/ / __ `/ ___/ 
+/ /___/ /_/ / /_/ /  __/ ___ / /_/ / /_/ (__  )  
+\____/\____/\__,_/\___/_/  |_\__/_/\__,_/____/   
+```
 
-**Local-first codebase intelligence CLI for JavaScript and TypeScript repositories.**
+### X-ray vision for JavaScript & TypeScript codebases — straight from your terminal.
 
-Map dependencies, detect circular imports, trace shortest paths, and estimate change impact—directly from your terminal, with zero API keys or code execution.
+**Zero API keys. Zero code execution. Pure TypeScript Compiler API speed.**
 
-[![npm version](https://img.shields.io/npm/v/codeatlas-ts.svg)](https://www.npmjs.com/package/codeatlas-ts)
-[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![node](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6.svg)](https://www.typescriptlang.org/)
+[![npm version](https://img.shields.io/npm/v/codeatlas-ts.svg?style=flat-square&color=cb3837)](https://www.npmjs.com/package/codeatlas-ts)
+[![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18.0.0-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![Local-First](https://img.shields.io/badge/100%25-Local--First-00b894?style=flat-square)](#-security--safety-guarantees)
+
+[Quick Start](#-quick-start) • [Commands](#-cli-commands) • [Benchmarks](#-real-world-benchmarks) • [How It Works](#-how-it-works) • [Security](#-security--safety-guarantees)
 
 </div>
 
 ---
 
-## Why CodeAtlas?
-
-When joining an unfamiliar repository or reviewing a high-risk pull request, grepping for imports quickly falls short. You need fast, reliable answers to practical questions:
-
-- **What could break if I edit this file?** → `codeatlas impact`
-- **How does module A reach module B?** → `codeatlas trace`
-- **Where are the hidden circular dependencies?** → `codeatlas map`
-- **Which files are architectural hubs vs. unused/isolated?** → `codeatlas stats`
-- **How do I document this architecture for my team?** → `codeatlas export --format mermaid`
-
-CodeAtlas parses your repository locally using the **TypeScript Compiler API**, builds a directed dependency graph, and answers these questions in milliseconds.
-
----
-
-## Quick Start
-
-Run directly without installing:
+## ⚡ One Command. Total Visibility.
 
 ```bash
 npx codeatlas-ts map .
 ```
 
-Or install globally:
+Stop grepping through hundreds of files before refactoring. **CodeAtlas** parses your entire JS/TS project using the official **TypeScript Compiler API**, builds a directed dependency graph, catches hidden cycles, traces shortest import chains, and calculates the exact blast radius of any file change in milliseconds.
+
+| Without CodeAtlas | With CodeAtlas |
+| --- | --- |
+| Manually `grep` imports across folders | `codeatlas impact <file>` shows every direct & transitive dependent with depth |
+| Guess how module A reaches module B | `codeatlas trace <from> <to>` computes the exact shortest path via BFS |
+| Discover circular imports in production | `codeatlas map .` catches direct, indirect, and self-cycles using Johnson's algorithm |
+| Outdated hand-drawn architecture diagrams | `codeatlas export --format mermaid` generates live diagrams from real code |
+| Slow, risky AI uploads or API keys | **100% offline, deterministic, and never executes a single line of your code** |
+
+---
+
+## 🚀 Quick Start
 
 ```bash
+# Run instantly with npx (no install needed)
+npx codeatlas-ts map .
+
+# Or install globally for everyday use
 npm install -g codeatlas-ts
 codeatlas map .
 ```
 
-*(Both `codeatlas` and `codeatlas-ts` binaries are provided.)*
+> **Tip:** Installing `codeatlas-ts` gives you both `codeatlas` and `codeatlas-ts` commands.
 
 ---
 
-## Features
+## 🛠 CLI Commands
 
-- **AST-Based Import Extraction** — Uses the TypeScript Compiler API (never regexes) to extract:
-  - Static ES imports (named, default, namespace, side-effect)
-  - Re-exports (`export ... from`)
-  - Dynamic imports (`import("...")`)
-  - CommonJS `require("...")` and TypeScript `import ... = require("...")`
-- **Smart Module Resolution** — Handles `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`, ESM `.js` → `.ts` extension mapping, directory `index` files, `tsconfig.json` `paths` & `baseUrl` aliases (including monorepo sub-packages), Node.js built-ins, and external npm packages.
-- **Circular Dependency Detection** — Uses Johnson's algorithm over strongly connected components to find direct, indirect, and self-import cycles without duplicate rotations.
-- **Change Impact Analysis** — Reverse-BFS traversal separating direct dependents from transitive dependents with depth tracking.
-- **Shortest Path Tracing** — BFS shortest-path finder in both forward (`imports`) and reverse (`imported-by`) directions.
-- **Visual & Machine-Readable Exports** — Generates valid Mermaid `flowchart TD` diagrams (auto-fenced for `.md` files) and deterministic JSON reports.
-- **Safe & Offline by Design** — Never executes project code, never modifies scanned files, never makes network calls, and blocks directory traversal outside the project root.
-
----
-
-## Usage Examples
-
-### 1. Map a Repository
+### 1. `map` — Repository X-Ray
+Scan an entire codebase and get an instant health & dependency summary:
 
 ```bash
 codeatlas map .
@@ -74,7 +68,7 @@ codeatlas map .
 
 ```text
 CodeAtlas Repository Map
-Root: /path/to/your-project
+Root: /your/project
 
   Files discovered:     39
   Dependencies found:   102
@@ -85,9 +79,12 @@ Root: /path/to/your-project
   Analysis duration:    185ms
 ```
 
-Use `--verbose` (`-v`) to print all local dependency edges and unresolved import details.
+Add `--verbose` (`-v`) to inspect every local edge and unresolved import reason.
 
-### 2. Analyze Potential Impact
+---
+
+### 2. `impact` — Blast Radius Analysis
+Before touching a core file, see every module that directly or transitively depends on it:
 
 ```bash
 codeatlas impact src/core/scanner.ts
@@ -111,7 +108,10 @@ Maximum dependency depth:       4
 Note: Impact reflects static/dynamic import reachability, not guaranteed runtime breakage.
 ```
 
-### 3. Trace Shortest Dependency Path
+---
+
+### 3. `trace` — Shortest Path Finder
+Find the shortest import chain between any two files (or use `--reverse` to trace upward):
 
 ```bash
 codeatlas trace src/cli.ts src/core/scanner.ts
@@ -134,35 +134,36 @@ src/core/scanner.ts
 Shortest path length: 4 hop(s)
 ```
 
-Use `--reverse` (`-r`) to trace in the reverse-dependent direction.
+---
 
-### 4. Inspect a Single File
+### 4. `inspect` — File Deep-Dive
+Check a single file's outgoing imports (local, external, unresolved with line numbers), incoming dependents, and cycle participation:
 
 ```bash
 codeatlas inspect src/core/scanner.ts
 ```
 
-Shows the file's local, external, and unresolved imports (with line numbers and import kinds), incoming dependents, and any dependency cycles it participates in.
+---
 
-### 5. View Project Statistics
+### 5. `stats` — Architectural Hotspots
+Spot your most-imported core files, zero-dependency leaf modules, isolated files, and external package footprint:
 
 ```bash
 codeatlas stats .
 ```
 
-Displays total files, edges, external package count, cycle count, isolated files, files with no local dependencies, and the top 5 most-imported files.
+---
 
-### 6. Export Dependency Graph
+### 6. `export` — Mermaid & JSON Graph Exports
+Generate live architecture diagrams for PRs/docs or pipe JSON into CI scripts:
 
 ```bash
-# Export a Mermaid flowchart wrapped in Markdown
+# Auto-fenced Mermaid flowchart in Markdown
 codeatlas export --format mermaid --output dependency-graph.md
 
-# Export machine-readable JSON to stdout (pipe-friendly)
+# Machine-readable JSON to stdout
 codeatlas export --format json > graph.json
 ```
-
-Example Mermaid output:
 
 ```mermaid
 flowchart TD
@@ -176,7 +177,58 @@ flowchart TD
 
 ---
 
-## CLI Command Reference
+## 📊 Real-World Benchmarks
+
+Tested locally against real open-source repositories (Windows 11, Node.js):
+
+| Repository | Files Scanned | Dependencies | Cycles Found | Total Time |
+| --- | ---: | ---: | ---: | ---: |
+| **[expressjs/express](https://github.com/expressjs/express)** | 148 | 425 | 0 | **645 ms** |
+| **[colinhacks/zod](https://github.com/colinhacks/zod)** | 524 | 1,468 | 500+ *(v3)* | **1.93 s** |
+| **[withastro/astro](https://github.com/withastro/astro)** | 3,439 | 11,747 | 500+ | **8.75 s** |
+
+---
+
+## 🧠 How It Works
+
+```mermaid
+flowchart LR
+  A["1. Scanner<br/>(fast-glob)"] --> B["2. AST Parser<br/>(TypeScript API)"]
+  B --> C["3. Resolver<br/>(ESM + Monorepo tsconfig)"]
+  C --> D["4. Graph Builder<br/>(Directed + Deduplicated)"]
+  D --> E["5. Cycle Detector<br/>(Tarjan SCC + Johnson)"]
+  D --> F["6. Impact & Tracer<br/>(BFS / Reverse BFS)"]
+  D --> G["7. Exporter<br/>(Mermaid & JSON)"]
+```
+
+- **No regex hacks:** Uses `ts.createSourceFile` AST traversal—comments, strings, and template literals containing import-like text produce zero false positives.
+- **Monorepo-aware:** Walks upward from each importing file to resolve its nearest `tsconfig.json` (`paths`, `baseUrl`, `extends`, and JSONC comments) with in-memory stat caching.
+- **ESM + CJS ready:** Handles static imports, `export ... from` re-exports, `import()`, `require()`, `import = require()`, and TypeScript's `.js` → `.ts` ESM extension convention.
+
+<details>
+<summary><strong>📁 Project Architecture</strong></summary>
+
+```text
+src/
+├── cli.ts              # Commander.js CLI entrypoint
+├── commands/           # map, inspect, impact, trace, export, stats
+├── core/
+│   ├── scanner.ts      # File discovery with safe default ignores
+│   ├── parser.ts       # TypeScript Compiler API AST import extractor
+│   ├── resolver.ts     # Cached local, monorepo tsconfig, and external resolver
+│   ├── graph.ts        # Directed dependency graph & Johnson's cycle detection
+│   ├── analyzer.ts     # End-to-end analysis pipeline
+│   ├── impact.ts       # Reverse-BFS potential impact analyzer
+│   ├── tracer.ts       # BFS shortest-path tracer
+│   └── exporter.ts     # Mermaid and JSON serializers
+├── types/              # Strict TypeScript interfaces
+└── utils/              # Cross-platform path normalization & error helpers
+```
+
+</details>
+
+<details>
+<summary><strong>📋 Full CLI Reference</strong></summary>
 
 | Command | Description | Options |
 | --- | --- | --- |
@@ -187,73 +239,55 @@ flowchart TD
 | `codeatlas export [path]` | Export dependency graph as Mermaid or JSON | `-f, --format <mermaid\|json>`, `-o, --output <file>` |
 | `codeatlas stats [path]` | Display project-wide dependency statistics | — |
 
-Run `codeatlas --help` or `codeatlas <command> --help` for full details.
+</details>
 
 ---
 
-## Architecture
+## 🔒 Security & Safety Guarantees
 
-```text
-src/
-├── cli.ts              # Commander.js CLI entrypoint
-├── commands/           # Command handlers (map, inspect, impact, trace, export, stats)
-├── core/
-│   ├── scanner.ts      # fast-glob file discovery with safe default ignores
-│   ├── parser.ts       # TypeScript Compiler API AST import extractor
-│   ├── resolver.ts     # Cached local, monorepo tsconfig alias, and external resolver
-│   ├── graph.ts        # Directed dependency graph & Johnson's cycle detection
-│   ├── analyzer.ts     # End-to-end analysis pipeline
-│   ├── impact.ts       # Reverse-BFS potential impact analyzer
-│   ├── tracer.ts       # BFS shortest-path tracer
-│   └── exporter.ts     # Mermaid and JSON serializers
-├── types/              # Shared TypeScript interfaces
-└── utils/              # Cross-platform path normalization & error helpers
-```
+- **Zero code execution:** Scanned files are parsed purely as ASTs—top-level side effects in target repos never run.
+- **Read-only:** Never modifies, installs, or writes anything inside scanned repositories.
+- **Path-traversal protection:** Rejects CLI file arguments and relative imports that escape the project root.
+- **Zero telemetry:** No network requests, no analytics, no data leaves your machine.
 
 ---
 
-## Supported Languages & Limitations
+## ⚠️ Supported Languages & Limitations
 
-- **Supported:** JavaScript (`.js`, `.jsx`, `.mjs`, `.cjs`) and TypeScript (`.ts`, `.tsx`, `.mts`, `.cts`).
-- **Default Ignored Directories:** `node_modules`, `.git`, `dist`, `build`, `coverage`, `.next`, `.nuxt`, `.turbo`, `.cache`, `out`.
+- **Supported:** `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`.
+- **Ignored by default:** `node_modules`, `.git`, `dist`, `build`, `coverage`, `.next`, `.nuxt`, `.turbo`, `.cache`, `out`.
 - **Limitations:**
-  - Only string-literal module specifiers are extracted; computed dynamic imports (e.g., `import(variable)`) are skipped.
-  - Monorepo workspace package-to-package imports (`workspace:*`) and custom bundler virtual modules are classified as external/unresolved unless mapped via `tsconfig.json` `paths`.
-  - Cycle enumeration caps at 500 elementary cycles on large tangled graphs and marks the count as truncated (`500+`).
-  - Impact analysis reflects static/dynamic import reachability, not runtime call-graph execution.
+  - Computed dynamic imports (e.g. `import(variable)`) are skipped; only string-literal specifiers are extracted.
+  - Workspace package-to-package links (`workspace:*`) without `tsconfig.json` `paths` are classified as external.
+  - Elementary cycle enumeration is capped at `500` cycles on heavily tangled graphs and flagged as truncated (`500+`).
 
 ---
 
-## Development & Testing
+## 💻 Development & Contributing
 
 ```bash
-git clone https://github.com/amannn11/codeatlas.git
+git clone https://github.com/amannarang04/codeatlas.git
 cd codeatlas
 npm install
 npm run build
 npm test
 ```
 
-Run the CLI in development mode without building:
+Try it on the included sample project:
 
 ```bash
 npm run dev -- map examples/basic-ts-app
 ```
 
----
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
-## Contributing
-
-Contributions, bug reports, and feature requests are welcome!  
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening a pull request.
-
-## Roadmap
+## 🗺 Roadmap
 
 - [ ] Configurable ignore patterns via `.codeatlasrc` / CLI flags
 - [ ] Monorepo workspace package-to-package resolution
 - [ ] Git diff impact mode (`codeatlas impact --diff main`)
 - [ ] Graphviz (`.dot`) export format
 
-## License
+## 📄 License
 
 MIT © [CodeAtlas Contributors](LICENSE)
