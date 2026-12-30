@@ -159,12 +159,16 @@ codeatlas stats .
 
 ---
 
-### 6. `export` — Mermaid & JSON Graph Exports
+### 6. `export` — Mermaid, JSON & Graphviz DOT Exports
 Generate live architecture diagrams for PRs/docs or pipe JSON into CI scripts:
 
 ```bash
 # Auto-fenced Mermaid flowchart in Markdown
 codeatlas export --format mermaid --output dependency-graph.md
+
+# Graphviz DOT (rendering with the optional Graphviz CLI)
+codeatlas export --format dot --output graph.dot
+dot -Tsvg graph.dot -o graph.svg
 
 # Machine-readable JSON to stdout
 codeatlas export --format json > graph.json
@@ -203,7 +207,7 @@ flowchart LR
   C --> D["4. Graph Builder<br/>(Directed + Deduplicated)"]
   D --> E["5. Cycle Detector<br/>(Tarjan SCC + Johnson)"]
   D --> F["6. Impact & Tracer<br/>(BFS / Reverse BFS)"]
-  D --> G["7. Exporter<br/>(Mermaid & JSON)"]
+  D --> G["7. Exporter<br/>(Mermaid, JSON & DOT)"]
 ```
 
 - **No regex hacks:** Uses `ts.createSourceFile` AST traversal—comments, strings, and template literals containing import-like text produce zero false positives.
@@ -225,7 +229,7 @@ src/
 │   ├── analyzer.ts     # End-to-end analysis pipeline
 │   ├── impact.ts       # Reverse-BFS potential impact analyzer
 │   ├── tracer.ts       # BFS shortest-path tracer
-│   └── exporter.ts     # Mermaid and JSON serializers
+│   └── exporter.ts     # Mermaid, JSON and DOT serializers
 ├── types/              # Strict TypeScript interfaces
 └── utils/              # Cross-platform path normalization & error helpers
 ```
@@ -241,7 +245,7 @@ src/
 | `codeatlas inspect <file>` | Inspect a file's imports, dependents, and cycles | `-p, --project <path>` |
 | `codeatlas impact <file>` | Show direct and transitive dependents of a file | `-p, --project <path>` |
 | `codeatlas trace <from> <to>` | Find shortest dependency path between two files | `-p, --project <path>`, `-r, --reverse` |
-| `codeatlas export [path]` | Export dependency graph as Mermaid or JSON | `-f, --format <mermaid\|json>`, `-o, --output <file>` |
+| `codeatlas export [path]` | Export dependency graph as Mermaid, JSON or DOT | `-f, --format <mermaid\|json\|dot>`, `-o, --output <file>` |
 | `codeatlas stats [path]` | Display project-wide dependency statistics | — |
 
 </details>
@@ -291,7 +295,7 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_C
 - [ ] Configurable ignore patterns via `.codeatlasrc` / CLI flags
 - [ ] Monorepo workspace package-to-package resolution
 - [ ] Git diff impact mode (`codeatlas impact --diff main`)
-- [ ] Graphviz (`.dot`) export format
+- [x] Graphviz (`.dot`) export format
 
 ## 📄 License
 

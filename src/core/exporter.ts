@@ -41,6 +41,29 @@ export function exportToMermaid(result: AnalysisResult): string {
   return `${lines.join("\n")}\n`;
 }
 
+/** Export the local dependency graph as a directed Graphviz graph. */
+export function exportToDot(result: AnalysisResult): string {
+  const lines = ["digraph dependencies {"];
+  const ids = new Map<string, string>();
+
+  result.graph.nodes.forEach((file, index) => {
+    const id = makeNodeId(index, file);
+    ids.set(file, id);
+    lines.push(`  ${id} [label=${JSON.stringify(file)}];`);
+  });
+
+  for (const { from, to } of result.graph.edges) {
+    const source = ids.get(from);
+    const target = ids.get(to);
+    if (source && target) {
+      lines.push(`  ${source} -> ${target};`);
+    }
+  }
+
+  lines.push("}");
+  return `${lines.join("\n")}\n`;
+}
+
 function readProjectName(projectRoot: string): string {
   const pkgPath = path.join(projectRoot, "package.json");
   try {
