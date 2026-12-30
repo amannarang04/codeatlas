@@ -13,6 +13,7 @@
 **Zero API keys. Zero code execution. Pure TypeScript Compiler API speed.**
 
 [![npm version](https://img.shields.io/npm/v/codeatlas-ts.svg?style=flat-square&color=cb3837)](https://www.npmjs.com/package/codeatlas-ts)
+[![CI](https://img.shields.io/github/actions/workflow/status/amannarang04/codeatlas/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/amannarang04/codeatlas/actions)
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18.0.0-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
