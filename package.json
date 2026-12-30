@@ -1,0 +1,45 @@
+{
+  "name": "codeatlas-ts",
+  "version": "0.1.1",
+  "description": "Understand, map and analyse any codebase from your terminal.",
+  "type": "module",
+  "main": "./dist/cli.js",
+  "bin": {
+    "codeatlas": "dist/cli.js",
+    "codeatlas-ts": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "dev": "tsx src/cli.ts",
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "codebase",
+    "developer-tools",
+    "cli",
+    "dependency-graph",
+    "code-analysis",
+    "typescript"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^6.0.1",
+    "commander": "^15.1.0",
+    "fast-glob": "^3.3.3",
+    "ora": "^10.0.0",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.18",
+    "vitest": "^5.1.2"
+  }
+}
