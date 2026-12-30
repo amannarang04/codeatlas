@@ -1,7 +1,7 @@
 import chalk from "chalk";
 import fs from "node:fs";
 import path from "node:path";
-import { exportToJson, exportToMermaid } from "../core/exporter.js";
+import { exportToDot, exportToJson, exportToMermaid } from "../core/exporter.js";
 import { CodeAtlasError } from "../utils/errors.js";
 import { runAnalysisWithSpinner } from "./common.js";
 
@@ -15,17 +15,21 @@ export async function runExportCommand(
   options: ExportCommandOptions
 ): Promise<void> {
   const format = options.format.toLowerCase();
-  if (format !== "json" && format !== "mermaid") {
+  const exporter = new Map([
+    ["json", exportToJson],
+    ["mermaid", exportToMermaid],
+    ["dot", exportToDot]
+  ]).get(format);
+  if (!exporter) {
     throw new CodeAtlasError(
-      `Unsupported export format "${options.format}". Use "json" or "mermaid".`
+      `Unsupported export format "${options.format}". Use "json", "mermaid" or "dot".`
     );
   }
 
   const writingToStdout = !options.output;
   const result = await runAnalysisWithSpinner(projectPath, writingToStdout);
 
-  let content =
-    format === "json" ? exportToJson(result) : exportToMermaid(result);
+  let content = exporter(result);
 
   if (options.output) {
     const outputPath = path.resolve(options.output);

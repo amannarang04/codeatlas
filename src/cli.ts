@@ -32,6 +32,7 @@ Examples:
   $ codeatlas impact src/core/scanner.ts
   $ codeatlas trace src/cli.ts src/core/scanner.ts
   $ codeatlas export --format mermaid --output dependency-graph.md
+  $ codeatlas export --format dot --output graph.dot
   $ codeatlas export --format json
   $ codeatlas stats .
 `
@@ -99,9 +100,9 @@ program
 
 program
   .command("export")
-  .description("Export the dependency graph as Mermaid or JSON")
+  .description("Export the dependency graph as Mermaid, JSON or Graphviz DOT")
   .argument("[path]", "Project directory", ".")
-  .requiredOption("-f, --format <type>", "Output format (mermaid or json)")
+  .requiredOption("-f, --format <type>", "Output format (mermaid, json or dot)")
   .option("-o, --output <file>", "Write output to a file instead of stdout")
   .action(
     async (
