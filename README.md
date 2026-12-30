@@ -21,6 +21,10 @@
 
 [Quick Start](#-quick-start) • [Commands](#-cli-commands) • [Benchmarks](#-real-world-benchmarks) • [How It Works](#-how-it-works) • [Security](#-security--safety-guarantees)
 
+<br />
+
+<img src="assets/demo.svg" alt="CodeAtlas CLI Demo" width="820" />
+
 </div>
 
 ---
