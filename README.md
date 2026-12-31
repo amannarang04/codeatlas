@@ -93,7 +93,11 @@ Before touching a core file, see every module that directly or transitively depe
 
 ```bash
 codeatlas impact src/core/scanner.ts
+# Limit the analysis to direct dependents and one further hop
+codeatlas impact src/core/scanner.ts --depth 2
 ```
+
+Omit `--depth` for the complete reverse dependency graph. A non-negative integer limits the analysis to that many hops: `0` returns no dependents, `1` returns direct dependents only. The reported maximum dependency depth is the deepest dependent actually reached.
 
 ```text
 CodeAtlas Impact Analysis
