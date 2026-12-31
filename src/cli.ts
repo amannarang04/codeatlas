@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import chalk from "chalk";
-import { Command } from "commander";
+import { Command, InvalidArgumentError } from "commander";
 import { runExportCommand } from "./commands/export.js";
 import { runImpactCommand } from "./commands/impact.js";
 import { runInspectCommand } from "./commands/inspect.js";
@@ -11,6 +11,14 @@ import { runTraceCommand } from "./commands/trace.js";
 import { CodeAtlasError, formatErrorMessage } from "./utils/errors.js";
 
 const program = new Command();
+
+function parseImpactDepth(value: string): number {
+  const depth = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(depth)) {
+    throw new InvalidArgumentError("Depth must be a non-negative safe integer");
+  }
+  return depth;
+}
 
 function handleCommandError(error: unknown): never {
   const message = formatErrorMessage(error);
@@ -68,7 +76,8 @@ program
   .description("Analyze potential direct and transitive impact of changing a file")
   .argument("<file>", "Target file path relative to project root")
   .option("-p, --project <path>", "Project directory", ".")
-  .action(async (file: string, options: { project?: string }) => {
+  .option("--depth <n>", "Maximum reverse dependency hops (default: unlimited)", parseImpactDepth)
+  .action(async (file: string, options: { project?: string; depth?: number }) => {
     try {
       await runImpactCommand(file, options);
     } catch (error) {
