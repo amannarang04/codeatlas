@@ -4,6 +4,7 @@ import { resolveProjectFile, runAnalysisWithSpinner } from "./common.js";
 
 export interface ImpactCommandOptions {
   project?: string;
+  depth?: number;
 }
 
 export async function runImpactCommand(
@@ -13,7 +14,7 @@ export async function runImpactCommand(
   const projectPath = options.project ?? ".";
   const result = await runAnalysisWithSpinner(projectPath);
   const targetFile = resolveProjectFile(result, fileArg);
-  const report = analyzeImpact(result.graph, targetFile);
+  const report = analyzeImpact(result.graph, targetFile, options.depth);
 
   console.log("");
   console.log(chalk.bold.cyan("CodeAtlas Impact Analysis"));
