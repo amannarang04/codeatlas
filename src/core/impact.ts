@@ -8,10 +8,12 @@ import { CodeAtlasError } from "../utils/errors.js";
 /**
  * Computes direct and transitive dependents of targetFile using BFS over
  * the reverse dependency graph (incoming edges). Safe against cycles.
+ * When provided, maxDepth is the inclusive hop limit; zero visits no dependents.
  */
 export function analyzeImpact(
   graph: DependencyGraph,
-  targetFile: string
+  targetFile: string,
+  maxDepth?: number
 ): ImpactReport {
   if (!graph.incoming.has(targetFile)) {
     throw new CodeAtlasError(
@@ -19,10 +21,16 @@ export function analyzeImpact(
     );
   }
 
+  if (maxDepth !== undefined && (!Number.isSafeInteger(maxDepth) || maxDepth < 0)) {
+    throw new CodeAtlasError("Impact depth must be a non-negative safe integer");
+  }
+
   const visited = new Set<string>([targetFile]);
   const queue: Array<{ file: string; depth: number }> = [];
 
-  const directSet = new Set<string>(graph.incoming.get(targetFile) ?? []);
+  const directSet = new Set<string>(
+    maxDepth === 0 ? [] : graph.incoming.get(targetFile) ?? []
+  );
   const directDependents = Array.from(directSet).sort();
 
   for (const dep of directDependents) {
@@ -36,6 +44,9 @@ export function analyzeImpact(
 
   while (queue.length > 0) {
     const current = queue.shift()!;
+    if (maxDepth !== undefined && current.depth >= maxDepth) {
+      continue;
+    }
     const callers = (graph.incoming.get(current.file) ?? []).slice().sort();
 
     for (const caller of callers) {
@@ -52,7 +63,7 @@ export function analyzeImpact(
     a.depth === b.depth ? a.file.localeCompare(b.file) : a.depth - b.depth
   );
 
-  const maxDepth =
+  const reachedDepth =
     transitiveDependents.length > 0
       ? transitiveDependents[transitiveDependents.length - 1].depth
       : directDependents.length > 0
@@ -64,6 +75,6 @@ export function analyzeImpact(
     directDependents,
     transitiveDependents,
     totalAffected: directDependents.length + transitiveDependents.length,
-    maxDepth
+    maxDepth: reachedDepth
   };
 }
