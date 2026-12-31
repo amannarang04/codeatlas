@@ -82,6 +82,35 @@ describe("CLI integration", () => {
     expect(statsRes.stdout).toContain("Total files:");
   });
 
+  it("limits impact output to the requested number of hops", async () => {
+    const target = "src/shared/math.cjs";
+    const help = await runCli(["impact", "--help"]);
+    expect(help.code).toBe(0);
+    expect(help.stdout).toContain("--depth <n>");
+    const zero = await runCli(["impact", target, "--depth", "0"]);
+    expect(zero.code).toBe(0);
+    expect(zero.stdout).toContain("Total potentially affected files: 0");
+    const direct = await runCli(["impact", target, "--depth", "1"]);
+    expect(direct.code).toBe(0);
+    expect(direct.stdout).toContain("src/shared/helper.ts");
+    expect(direct.stdout).not.toContain("src/barrel.ts");
+    expect(direct.stdout).toContain("Total potentially affected files: 1");
+    expect(direct.stdout).toContain("Maximum dependency depth:       1");
+    const two = await runCli(["impact", target, "--depth", "2"]);
+    const unlimited = await runCli(["impact", target]);
+    expect(two.code).toBe(0);
+    expect(two.stdout).toBe(unlimited.stdout);
+  });
+
+  it.each(["-1", "1.5", "2x", "Infinity", "NaN", "9007199254740992", "1e3", ""])(
+    "rejects malformed impact depth %s", async (depth) => {
+      const result = await runCli(["impact", "src/shared/math.cjs", "--depth", depth]);
+      expect(result.code).not.toBe(0);
+      expect(result.stderr).toContain("non-negative safe integer");
+      expect(result.stdout).not.toContain("CodeAtlas Impact Analysis");
+    }
+  );
+
   it("exports json and mermaid to stdout and files", async () => {
     const jsonRes = await runCli(["export", "--format", "json"]);
     expect(jsonRes.code).toBe(0);
